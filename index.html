@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VELOX LIVING</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#f8fafc;color:#0f172a}
+.bar{background:#0284c7;color:#fff;text-align:center;font-size:12px;font-weight:700;padding:8px}
+header{background:#090d16;color:#fff;padding:15px 18px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:20px;font-weight:900;cursor:pointer}.logo span{color:#38bdf8}
+.btn{border:none;padding:9px 14px;border-radius:9px;font-weight:800;font-size:13px;cursor:pointer}
+.adm{background:#1e293b;color:#38bdf8;display:none}body.admin .adm{display:inline-block}
+.crt{background:#38bdf8;color:#090d16}
+.hero{background:#0f172a;color:#fff;text-align:center;padding:46px 18px}
+.hero h1{font-size:30px;margin-bottom:10px}.hero p{color:#cbd5e1;font-size:15px;margin-bottom:20px}
+.tabs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.tab{background:#1e293b;color:#fff;border:1px solid #334155;padding:8px 18px;border-radius:99px;font-weight:700;cursor:pointer}
+.tab.on{background:#38bdf8;color:#090d16}
+.grid{max-width:1080px;margin:32px auto;padding:0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.card{background:#fff;border-radius:14px;border:1px solid #e2e8f0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.pic{background:#e2e8f0;height:190px;display:flex;align-items:center;justify-content:center;font-size:48px;position:relative}
+.pic img{width:100%;height:100%;object-fit:cover}
+.del{position:absolute;top:10px;right:10px;background:#ef4444;color:#fff;border:none;width:26px;height:26px;border-radius:50%;font-weight:900;display:none;cursor:pointer}
+body.admin .del{display:block}
+.info{padding:16px}.info h3{font-size:17px;margin-bottom:4px}.info p{font-size:13px;color:#475569;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.pr{font-size:20px;font-weight:900}.add{background:#090d16;color:#fff;border:none;padding:9px 14px;border-radius:8px;font-weight:700;cursor:pointer}
+.mod{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:16px;z-index:99}
+.mod.open{display:flex}.box{background:#fff;padding:20px;border-radius:14px;width:100%;max-width:400px}
+.box input,.box select{width:100%;padding:9px;margin:6px 0 12px;border:1px solid #cbd5e1;border-radius:8px}
+footer{background:#090d16;color:#94a3b8;text-align:center;padding:22px;font-size:13px;margin-top:40px}
+</style>
+</head>
+<body>
+<div class="bar">🚚 FREE WORLDWIDE SHIPPING ON ORDERS OVER $50</div>
+<header>
+  <div class="logo" onclick="login()">VELOX <span>LIVING</span></div>
+  <div>
+    <button class="btn adm" onclick="openM()">+ Upload</button>
+    <button class="btn crt" onclick="pay()">🛒 (<span id="c">0</span>) $<span id="t">0</span></button>
+  </div>
+</header>
+<div class="hero">
+  <h1>Smart Auto &amp; Home Essentials</h1>
+  <p>Upgrades engineered for your daily drive and modern home.</p>
+  <div class="tabs">
+    <button class="tab on" onclick="filt('all',this)">All</button>
+    <button class="tab" onclick="filt('car',this)">🚗 Auto</button>
+    <button class="tab" onclick="filt('home',this)">🏠 Home</button>
+  </div>
+</div>
+<div class="grid" id="g"></div>
+<div class="mod" id="m">
+  <div class="box">
+    <h3>📸 Upload Product</h3>
+    <input type="file" id="f" accept="image/*">
+    <input type="text" id="n" placeholder="Product Name">
+    <select id="cat"><option value="car">🚗 Auto</option><option value="home">🏠 Home</option></select>
+    <input type="text" id="d" placeholder="Short description">
+    <input type="number" id="p" placeholder="Price ($)">
+    <button class="btn crt" style="width:100%" onclick="save()">Publish Product</button>
+    <button class="btn" style="width:100%;margin-top:6px" onclick="closeM()">Cancel</button>
+  </div>
+</div>
+<footer>© 2026 VELOX LIVING <span style="cursor:pointer" onclick="login()">🔒</span></footer>
+<script>
+const def=[
+  {id:1,cat:'car',ic:'📱',img:'',n:'Velox MagCharge 15W Mount',d:'Magnetic fast wireless car charger.',p:34},
+  {id:2,cat:'car',ic:'🧹',img:'',n:'AeroVac Cordless Car Vacuum',d:'12,000Pa portable suction & blower.',p:42},
+  {id:3,cat:'car',ic:'📹',img:'',n:'VisionGuard 4K Dual Dash Cam',d:'Front & rear night vision recording.',p:69},
+  {id:4,cat:'home',ic:'💡',img:'',n:'Lumina Motion LED Bars',d:'USB-C rechargeable cabinet lights.',p:29},
+  {id:5,cat:'home',ic:'☕',img:'',n:'ThermoMix Self-Stirring Mug',d:'Smart temperature control mug.',p:38},
+  {id:6,cat:'home',ic:'🔌',img:'',n:'TriFold 3-in-1 Magnetic Dock',d:'Charge phone, watch & buds together.',p:45}
+];
+let items=JSON.parse(localStorage.getItem('vx'))||def,cart=[],cur='all';
+function login(){
+  if(document.body.classList.contains('admin'))return document.body.classList.remove('admin');
+  if(prompt('Admin Password:')==='Velox#2026!Admin')document.body.classList.add('admin');
+}
+function draw(){
+  document.getElementById('g').innerHTML=items.filter(i=>cur==='all'||i.cat===cur).map(i=>`
+    <div class="card">
+      <div class="pic"><button class="del" onclick="del(${i.id})">✕</button>${i.img?`<img src="${i.img}">`:i.ic}</div>
+      <div class="info"><h3>${i.n}</h3><p>${i.d}</p>
+      <div class="row"><span class="pr">$${i.p}</span><button class="add" onclick="add(${i.p})">+ Add</button></div></div>
+    </div>`).join('');
+}
+function filt(c,b){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');cur=c;draw();}
+function openM(){document.getElementById('m').classList.add('open');}
+function closeM(){document.getElementById('m').classList.remove('open');}
+function save(){
+  const n=document.getElementById('n').value.trim();if(!n)return alert('Enter name');
+  const fin=img=>{items.unshift({id:Date.now(),cat:document.getElementById('cat').value,ic:'📦',img,n,d:document.getElementById('d').value||'Smart essential.',p:+document.getElementById('p').value||39});localStorage.setItem('vx',JSON.stringify(items));closeM();draw();};
+  const f=document.getElementById('f').files[0];
+  if(f){const r=new FileReader();r.onload=e=>fin(e.target.result);r.readAsDataURL(f);}else fin('');
+}
+function del(id){items=items.filter(i=>i.id!==id);localStorage.setItem('vx',JSON.stringify(items));draw();}
+function add(p){cart.push(p);document.getElementById('c').innerText=cart.length;document.getElementById('t').innerText=cart.reduce((a,b)=>a+b,0);}
+function pay(){if(!cart.length)return alert('Cart empty');alert('Total: $'+cart.reduce((a,b)=>a+b,0));}
+draw();
+</script>
+</body>
+</html>
